@@ -6,11 +6,11 @@
 
 namespace core
 {
-    Scene::Scene()
+    Scene::Scene(Texture* skybox) : skybox(skybox)
     {
         printf("Initialized Empty Scene\n");
     }
-    Scene::Scene(std::vector<objects::SceneObject*> sceneObjects, std::vector<objects::Light*> lights)
+    Scene::Scene(std::vector<objects::SceneObject*> sceneObjects, std::vector<objects::Light*> lights, Texture* skybox) : skybox(skybox)
     {
         this->sceneObjects = sceneObjects;
         this->lights = lights;

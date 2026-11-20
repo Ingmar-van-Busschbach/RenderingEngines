@@ -215,6 +215,18 @@ int main() {
 
     core::Texture skyBoxTexture(facesCubemap);
 
+    std::string facesCubemap2[6] =
+    {
+        "textures/pz.png",
+        "textures/nz.png",
+        "textures/py.png",
+        "textures/ny.png",
+        "textures/px.png",
+        "textures/nx.png"
+    };
+
+    core::Texture skyBoxTexture2(facesCubemap2);
+
     core::Mesh quad = core::Mesh::generateQuad();
     core::Model quadModel({quad});
     quadModel.translate(glm::vec3(0,-2.5,0));
@@ -293,8 +305,8 @@ int main() {
     sceneObjects2.push_back(new core::objects::SceneObject(&spaceship,materials.at(3), 1));
 
     std::vector<core::Scene*> scenes;
-    scenes.push_back(new core::Scene(sceneObjects, lights));
-    scenes.push_back(new core::Scene(sceneObjects2, lights2));
+    scenes.push_back(new core::Scene(sceneObjects, lights, &skyBoxTexture));
+    scenes.push_back(new core::Scene(sceneObjects2, lights2, &skyBoxTexture2));
 
     // Load Light Shader Data
     modelRenderer.GenerateShaderDatas(scenes.at(0)->lights.size());
@@ -339,7 +351,7 @@ int main() {
             modelRenderer.Render(sceneObject->model, sceneObject->shaderProgramIndex, camera.modelMatrix, projection, sceneObject->material);
         }
         skyboxRenderer.ApplyMatrices(camera.modelMatrix, projection);
-        skyboxRenderer.Render(skyBox, skyBoxTexture);
+        skyboxRenderer.Render(skyBox, scenes.at(sceneIndex)->skybox);
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         glfwSwapBuffers(window);

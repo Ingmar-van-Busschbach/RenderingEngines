@@ -23,7 +23,7 @@ namespace core
             GLint textureUniform;
             SkyboxRenderer(GLuint shaderProgram);
             ~SkyboxRenderer();
-            void Render(Mesh mesh, Texture texture);
+            void Render(Mesh mesh, Texture* texture);
             void ApplyMatrices(glm::mat4 view, glm::mat4 projection);
         };
     } // rendering

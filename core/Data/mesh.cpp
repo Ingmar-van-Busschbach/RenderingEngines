@@ -112,10 +112,10 @@ namespace core {
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
     }
-    void Mesh::renderSkyBox(Texture texture) {
+    void Mesh::renderSkyBox(Texture* texture) {
         glBindVertexArray(VAO);
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_CUBE_MAP, texture.getId());
+        glBindTexture(GL_TEXTURE_CUBE_MAP, texture->getId());
         glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, 0);
     }
 }

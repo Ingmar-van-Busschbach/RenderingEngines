@@ -14,9 +14,9 @@ namespace core
     public:
         std::vector<objects::SceneObject*> sceneObjects;
         std::vector<objects::Light*> lights;
-
-        Scene();
-        Scene(std::vector<objects::SceneObject*> sceneObjects, std::vector<objects::Light*> lights);
+        Texture* skybox;
+        Scene(Texture* skybox);
+        Scene(std::vector<objects::SceneObject*> sceneObjects, std::vector<objects::Light*> lights, Texture* skybox);
         ~Scene();
     };
 } // core

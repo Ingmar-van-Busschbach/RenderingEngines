@@ -22,7 +22,7 @@ namespace core
 
         }
 
-        void SkyboxRenderer::Render(Mesh mesh, Texture texture)
+        void SkyboxRenderer::Render(Mesh mesh, Texture* texture)
         {
             glDepthFunc(GL_LEQUAL);
             glUseProgram(shaderProgram);

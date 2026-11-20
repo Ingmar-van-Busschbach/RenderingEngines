@@ -16,7 +16,7 @@ namespace core {
     public:
         Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices);
         void render();
-        void renderSkyBox(Texture texture);
+        void renderSkyBox(Texture* texture);
         static Mesh generateQuad();
         static Mesh generateSkyBox();
     private:
