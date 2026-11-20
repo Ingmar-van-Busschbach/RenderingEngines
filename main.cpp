@@ -13,6 +13,8 @@
 #include "core/Data/texture.h"
 #include "core/Objects/SceneObject.h"
 #include "core/Rendering/ModelRenderer.h"
+#include "core/Rendering/PostProcessEffect.h"
+#include "core/Rendering/RenderPass.h"
 #include "core/Rendering/SkyboxRenderer.h"
 
 //#define MAC_CLION
@@ -185,12 +187,16 @@ int main() {
     const GLuint pbrFragmentShader = generateShader("shaders/pbr.fs", GL_FRAGMENT_SHADER);
     const GLuint waterVertexShader = generateShader("shaders/water.vs", GL_VERTEX_SHADER);
     const GLuint waterFragmentShader = generateShader("shaders/water.fs", GL_FRAGMENT_SHADER);
-
+    const GLuint postProcessVertexShader = generateShader("shaders/postprocessing.vs", GL_VERTEX_SHADER);
+    const GLuint postProcessFragmentShader = generateShader("shaders/postprocessing.fs", GL_FRAGMENT_SHADER);
+    const GLuint colorInvertFragmentShader = generateShader("shaders/colorInvert.fs", GL_FRAGMENT_SHADER);
     core::rendering::ModelRenderer modelRenderer;
     modelRenderer.GenerateShaderProgram(skyboxVertexShader, skyboxFragmentShader);
     modelRenderer.GenerateShaderProgram(vertexShader, fragmentShader);
     modelRenderer.GenerateShaderProgram(vertexShader, pbrFragmentShader);
     modelRenderer.GenerateShaderProgram(waterVertexShader, waterFragmentShader);
+    GLuint postProcessingShaderProgram = modelRenderer.GenerateShaderProgram(postProcessVertexShader, postProcessFragmentShader);
+    GLuint invertColorShaderProgram = modelRenderer.GenerateShaderProgram(postProcessVertexShader, colorInvertFragmentShader);
 
     glDeleteShader(modelVertexShader);
     glDeleteShader(vertexShader);
@@ -198,6 +204,12 @@ int main() {
     glDeleteShader(textureShader);
     glDeleteShader(skyboxVertexShader);
     glDeleteShader(skyboxFragmentShader);
+    glDeleteShader(pbrFragmentShader);
+    glDeleteShader(waterVertexShader);
+    glDeleteShader(waterFragmentShader);
+    glDeleteShader(postProcessVertexShader);
+    glDeleteShader(postProcessFragmentShader);
+    glDeleteShader(colorInvertFragmentShader);
 
     core::rendering::SkyboxRenderer skyboxRenderer(modelRenderer.shaderPrograms[0]);
 
@@ -217,8 +229,8 @@ int main() {
 
     std::string facesCubemap2[6] =
     {
-        "textures/pz.png",
         "textures/nz.png",
+        "textures/pz.png",
         "textures/py.png",
         "textures/ny.png",
         "textures/px.png",
@@ -233,7 +245,7 @@ int main() {
     quadModel.rotate(glm::vec3(1,0,0), glm::radians(-90.0f));
     quadModel.scale(glm::vec3(5, 5, 1));
 
-    core::Model suzanne = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
+    core::Model suzanne = core::AssimpLoader::loadModel("models/sphere.fbx");
     suzanne.translate(glm::vec3(0,3,0));
 
     core::Model suzanne2 = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
@@ -312,6 +324,9 @@ int main() {
     modelRenderer.GenerateShaderDatas(scenes.at(0)->lights.size());
     modelRenderer.ApplyLightShaderData(scenes.at(0)->lights);
 
+    core::rendering::PostProcessEffect postProcessEffect(g_width, g_height);
+    core::rendering::PostProcessEffect postProcessEffect2(g_width, g_height);
+    core::rendering::RenderPass renderPass(&postProcessEffect, &postProcessEffect2);
 
     double currentTime = glfwGetTime();
     double finishFrameTime = 0.0;
@@ -322,7 +337,10 @@ int main() {
     int sceneIndex = 0;
     //FrameLoop
     while (!glfwWindowShouldClose(window)) {
+        glBindFramebuffer(GL_FRAMEBUFFER, postProcessEffect.fbo);
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        glEnable(GL_DEPTH_TEST);
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
@@ -354,6 +372,10 @@ int main() {
         skyboxRenderer.Render(skyBox, scenes.at(sceneIndex)->skybox);
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+        renderPass.Render(invertColorShaderProgram);
+        renderPass.Render(postProcessingShaderProgram, true);
+
         glfwSwapBuffers(window);
         glfwPollEvents();
         finishFrameTime = glfwGetTime();

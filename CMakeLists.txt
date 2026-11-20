@@ -42,6 +42,10 @@ set(IMGUI_SOURCES
         core/Rendering/SkyboxRenderer.h
         core/Rendering/TimeShaderData.cpp
         core/Rendering/TimeShaderData.h
+        core/Rendering/PostProcessEffect.cpp
+        core/Rendering/PostProcessEffect.h
+        core/Rendering/RenderPass.cpp
+        core/Rendering/RenderPass.h
 )
 
 add_executable(RawEngine main.cpp
