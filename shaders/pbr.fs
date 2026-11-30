@@ -57,7 +57,8 @@ uniform int lightCount;
 uniform Light lights[20];
 in Varyings varyings;
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 vec3 schlickFresnel(float vDotH, vec3 albedo, float metallic)
 {
@@ -143,6 +144,7 @@ vec4 CalcTotalPBRLighting()
     float roughness = material.roughness;
     float ao = 1.0;
     vec3 emissiveColor = material.emissiveColor;
+    BrightColor = vec4(0);
     if(material.materialType == 3 || material.materialType == 5 || material.materialType == 6)
     {
         objectColor = texture(material.albedoTexture, varyings.uv);
@@ -159,6 +161,7 @@ vec4 CalcTotalPBRLighting()
     if(material.materialType == 3)
     {
         emissiveColor = texture(material.emissiveTexture, varyings.uv).rgb;
+        BrightColor = vec4(emissiveColor, 1.0);
     }
     for(int i = 0; i < lightCount; i++){
         if(lights[i].lightType == 2){

@@ -15,10 +15,10 @@ namespace core
             this->index = 0;
         }
 
-        void RenderPass::Render(GLuint shaderProgram, bool finalPass)
+        void RenderPass::Render(GLuint shaderProgram, bool horizontal, bool finalPass)
         {
             GLuint postProcessBufferObject;
-            GLuint postProcessWriteTexture;
+            std::vector<GLuint> postProcessWriteTexture;
             if (this->index == 0)
             {
                 this->index = 1;
@@ -43,10 +43,16 @@ namespace core
             glClear(GL_COLOR_BUFFER_BIT);
             glUseProgram(shaderProgram);
             GLint textureUniform = glGetUniformLocation(shaderProgram, "frameBufferTexture");
+            GLint depthTextureUniform = glGetUniformLocation(shaderProgram, "brightTexture");
+            GLint horizontalBlurUniform = glGetUniformLocation(shaderProgram, "horizontal");
             glDisable(GL_DEPTH_TEST);
             glActiveTexture(GL_TEXTURE0);
             glUniform1i(textureUniform, 0);
-            glBindTexture(GL_TEXTURE_2D, postProcessWriteTexture);
+            glBindTexture(GL_TEXTURE_2D, postProcessWriteTexture.at(0));
+            glActiveTexture(GL_TEXTURE1);
+            glUniform1i(depthTextureUniform, 1);
+            glBindTexture(GL_TEXTURE_2D, postProcessWriteTexture.at(1));
+            glUniform1i(horizontalBlurUniform, horizontal);
             this->postProcessingQuad.render();
         }
     } // rendering

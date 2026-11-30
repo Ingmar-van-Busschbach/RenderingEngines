@@ -19,7 +19,7 @@ namespace core
             Mesh postProcessingQuad;
 
             RenderPass(PostProcessEffect* postProcessBuffer1, PostProcessEffect* postProcessBuffer2);
-            void Render(GLuint shaderProgram, bool finalPass = false);
+            void Render(GLuint shaderProgram, bool horizontal = true, bool finalPass = false);
         };
     } // rendering
 } // core

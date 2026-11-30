@@ -59,7 +59,8 @@ uniform Light lights[20];
 uniform Time time;
 in Varyings varyings;
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
 
 void main()
 {
@@ -147,4 +148,5 @@ void main()
 
     }
    FragColor = vec4(finalColor, 1);
+   BrightColor = vec4(0);
 }

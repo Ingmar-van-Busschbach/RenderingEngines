@@ -14,7 +14,7 @@ namespace core
         class PostProcessEffect
         {
         public:
-            GLuint frameBufferTexture;
+            std::vector<GLuint> frameBufferTexture;
             GLuint fbo;
             PostProcessEffect(int width, int height);
         };

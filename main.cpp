@@ -190,13 +190,17 @@ int main() {
     const GLuint postProcessVertexShader = generateShader("shaders/postprocessing.vs", GL_VERTEX_SHADER);
     const GLuint postProcessFragmentShader = generateShader("shaders/postprocessing.fs", GL_FRAGMENT_SHADER);
     const GLuint colorInvertFragmentShader = generateShader("shaders/colorInvert.fs", GL_FRAGMENT_SHADER);
+    const GLuint blurFragmentShader = generateShader("shaders/blur.fs", GL_FRAGMENT_SHADER);
+
     core::rendering::ModelRenderer modelRenderer;
     modelRenderer.GenerateShaderProgram(skyboxVertexShader, skyboxFragmentShader);
     modelRenderer.GenerateShaderProgram(vertexShader, fragmentShader);
     modelRenderer.GenerateShaderProgram(vertexShader, pbrFragmentShader);
     modelRenderer.GenerateShaderProgram(waterVertexShader, waterFragmentShader);
+
     GLuint postProcessingShaderProgram = modelRenderer.GenerateShaderProgram(postProcessVertexShader, postProcessFragmentShader);
     GLuint invertColorShaderProgram = modelRenderer.GenerateShaderProgram(postProcessVertexShader, colorInvertFragmentShader);
+    GLuint blurShaderProgram = modelRenderer.GenerateShaderProgram(postProcessVertexShader, blurFragmentShader);
 
     glDeleteShader(modelVertexShader);
     glDeleteShader(vertexShader);
@@ -255,7 +259,13 @@ int main() {
     suzanne3.translate(glm::vec3(-4, 0,0));
 
     core::Model spaceship = core::AssimpLoader::loadModel("models/spaceship.obj");
-    spaceship.translate(glm::vec3(0,0,0));
+
+    core::Model baseplate = core::AssimpLoader::loadModel("models/Round_plate.fbx");
+    baseplate.translate(glm::vec3(0,-2,0));
+
+    core::Model plant1 = core::AssimpLoader::loadModel("models/plant.fbx");
+    plant1.translate(glm::vec3(2,-2,0));
+    plant1.scale(glm::vec3(0.0005f,0.0005f,0.0005f));
 
     core::Texture cmgtGatoTexture("textures/CMGaTo_crop.png");
 
@@ -276,6 +286,13 @@ int main() {
     core::Texture spaceshipNormalTexture("textures/spaceship_normal.jpg");
     core::Texture spaceShipAOTexture("textures/spaceship_ao.jpg");
     core::Texture spaceShipEmissiveTexture("textures/spaceship_emissive.jpg");
+
+    core::Texture plantAlbedoTexture("textures/plant_albedo.jpg");
+    core::Texture plantAOTexture("textures/plant_AO.jpg");
+    core::Texture plantNormalTexture("textures/plant_normal.jpg");
+    core::Texture plantMetallicTexture("textures/plant_metallic.jpg");
+    core::Texture plantRoughnessTexture("textures/plant_roughness.jpg");
+    core::Texture plantEmissiveTexture("textures/plant_emissive.jpg");
 
     glm::vec4 clearColor = glm::vec4(0.2f, 0.2f, 0.2f, 1.0f);
     glClearColor(clearColor.r,clearColor.g, clearColor.b, clearColor.a);
@@ -302,16 +319,18 @@ int main() {
     materials.push_back(new core::data::Material(core::data::ADSWithTextures, tilesAlbedoTexture.getId(), tilesSpecularTexture.getId(), tilesNormalTexture.getId(), 0 , 0,0,0, glm::vec3(1,1,1), 0.5f, 0 , 0));
     materials.push_back(new core::data::Material(core::data::ADSWithOnlyAlbedoTexture, cmgtGatoTexture.getId(), tilesSpecularTexture.getId(), tilesNormalTexture.getId(), 0 , 0,0,0, glm::vec3(1,1,1), 0.5f, 0 , 0));
     materials.push_back(new core::data::Material(core::data::ADSWithTextures, spaceshipAlbedoTexture.getId(), spaceshipMetallicTexture.getId(), spaceshipNormalTexture.getId(), 0 , 0,0,0, glm::vec3(1,1,1), 0.5f, 0 , 0));
-    materials.push_back(new core::data::Material(core::data::PBRWithTextures, spaceshipAlbedoTexture.getId(), 0, spaceshipNormalTexture.getId(), spaceshipMetallicTexture.getId() , spaceshipRoughnessTexture.getId(), spaceShipAOTexture.getId(), spaceShipEmissiveTexture.getId(),glm::vec3(1,1,1), 0.5f, 0 , 0));
+    materials.push_back(new core::data::Material(core::data::PBRWithTextures, spaceshipAlbedoTexture.getId(), 0, spaceshipNormalTexture.getId(), spaceshipMetallicTexture.getId() , spaceshipRoughnessTexture.getId(), spaceShipAOTexture.getId(), spaceShipEmissiveTexture.getId(),glm::vec3(1,1,1), 0, 0 , 0));
     materials.push_back(new core::data::Material(core::data::ADSWithOnlyAlbedoTexture, waterTexture.getId(), tilesSpecularTexture.getId(), tilesNormalTexture.getId(), 0 , 0,0,0, glm::vec3(1,1,1), 0.5f, 0 , 0));
+    materials.push_back(new core::data::Material(core::data::PBRWithTextures, plantAlbedoTexture.getId(),0, plantNormalTexture.getId(),plantMetallicTexture.getId(), plantRoughnessTexture.getId(),plantAOTexture.getId(),plantEmissiveTexture.getId(), glm::vec3(1,1,1), 0, 0 , 0));
 
     std::vector<core::objects::SceneObject*> sceneObjects;
-    sceneObjects.push_back(new core::objects::SceneObject(&quadModel,materials.at(5), 3));
-    sceneObjects.push_back(new core::objects::SceneObject(&suzanne,materials.at(1), 1));
+    sceneObjects.push_back(new core::objects::SceneObject(&baseplate,materials.at(1), 1));
     sceneObjects.push_back(new core::objects::SceneObject(&spaceship,materials.at(4), 2));
+    //sceneObjects.push_back(new core::objects::SceneObject(&plant1,materials.at(6), 2));
 
     std::vector<core::objects::SceneObject*> sceneObjects2;
-    sceneObjects2.push_back(new core::objects::SceneObject(&quadModel,materials.at(1), 1));
+    sceneObjects2.push_back(new core::objects::SceneObject(&quadModel,materials.at(5), 3));
+    sceneObjects2.push_back(new core::objects::SceneObject(&suzanne,materials.at(1), 1));
     sceneObjects2.push_back(new core::objects::SceneObject(&suzanne2,materials.at(2), 1));
     sceneObjects2.push_back(new core::objects::SceneObject(&suzanne3,materials.at(0), 1));
     sceneObjects2.push_back(new core::objects::SceneObject(&spaceship,materials.at(3), 1));
@@ -327,6 +346,15 @@ int main() {
     core::rendering::PostProcessEffect postProcessEffect(g_width, g_height);
     core::rendering::PostProcessEffect postProcessEffect2(g_width, g_height);
     core::rendering::RenderPass renderPass(&postProcessEffect, &postProcessEffect2);
+
+    unsigned int attachments[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    glDrawBuffers(2, attachments);
+
+    int newLightType = 0;
+    glm::vec3 newLightPosition;
+    glm::vec3 newLightDirection;
+    glm::vec3 newLightColor;
+    float newLightIntensity;
 
     double currentTime = glfwGetTime();
     double finishFrameTime = 0.0;
@@ -344,6 +372,18 @@ int main() {
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        ImGui::Begin("Light Spawner");
+        ImGui::InputInt("Light Type", &newLightType);
+        ImGui::InputFloat3("Position", glm::value_ptr(newLightPosition));
+        ImGui::InputFloat3("Direction", glm::value_ptr(newLightDirection));
+        ImGui::InputFloat3("Color", glm::value_ptr(newLightColor));
+        ImGui::InputFloat("Intensity", &newLightIntensity);
+        if (ImGui::Button("Spawn Light"))
+        {
+            scenes.at(sceneIndex)->lights.push_back(new core::objects::Light(core::objects::LightType(newLightType), newLightPosition, newLightDirection, glm::vec4(newLightColor, 1.0f), newLightIntensity, glm::vec3(0,0,0),0,0));
+            modelRenderer.GenerateShaderDatas(scenes.at(sceneIndex)->lights.size());
+        }
+        ImGui::End();
         ImGui::Begin("Scene Selector");
         if (ImGui::Button("Switch Scene"))
         {
@@ -370,11 +410,19 @@ int main() {
         }
         skyboxRenderer.ApplyMatrices(camera.modelMatrix, projection);
         skyboxRenderer.Render(skyBox, scenes.at(sceneIndex)->skybox);
+
+        //renderPass.Render(invertColorShaderProgram);
+        bool horizontal = true;
+        int amount = 12;
+        for (unsigned int i = 0; i < amount; i++)
+        {
+            renderPass.Render(blurShaderProgram, horizontal);
+            horizontal = !horizontal;
+        }
+        renderPass.Render(postProcessingShaderProgram, true, true);
+
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
-        renderPass.Render(invertColorShaderProgram);
-        renderPass.Render(postProcessingShaderProgram, true);
 
         glfwSwapBuffers(window);
         glfwPollEvents();

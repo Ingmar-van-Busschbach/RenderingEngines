@@ -16,7 +16,6 @@ namespace core
         this->lights = lights;
         printf("Initialized Scene with %zi objects and %zi lights\n", sceneObjects.size(), lights.size());
     }
-
     Scene::~Scene()
     {
         this->sceneObjects.clear();
