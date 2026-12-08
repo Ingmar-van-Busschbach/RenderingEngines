@@ -91,17 +91,25 @@ void main()
         //Directional
         if(lights[i].lightType == 0)
         {
-            diffuseColor += max(dot(normalize(lights[i].lightDirection), normal),0) * lights[i].lightIntensity * lights[i].lightColor.rgb * objectColor.rgb;
-            vec3 reflection = reflect(normalize(lights[i].lightDirection), normal);
-            specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
+            float nDotL = max(dot(normalize(lights[i].lightDirection), normal),0);
+            diffuseColor += nDotL * lights[i].lightIntensity * lights[i].lightColor.rgb * objectColor.rgb;
+            if(nDotL > 0.0)
+            {
+                vec3 reflection = reflect(normalize(lights[i].lightDirection), normal);
+                specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
+            }
         }
         //Point
         else if(lights[i].lightType == 1)
         {
             vec3 lightDirection = normalize(lights[i].lightPosition - varyings.positionWS);
-            diffuseColor += max(dot(lightDirection, normal),0) * lights[i].lightIntensity * lights[i].lightColor.rgb * objectColor.rgb;
-            vec3 reflection = reflect(lightDirection, normal);
-            specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
+            float nDotL = max(dot(lightDirection, normal),0);
+            diffuseColor += nDotL * lights[i].lightIntensity * lights[i].lightColor.rgb * objectColor.rgb;
+            if(nDotL > 0.0)
+            {
+                vec3 reflection = reflect(lightDirection, normal);
+                specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
+            }
         }
         //Spot
         else if(lights[i].lightType == 2)
@@ -116,9 +124,12 @@ void main()
                     angleRatio = max(angle - lights[i].spotLightFalloff / lights[i].spotLightAngle - lights[i].spotLightFalloff,0);
                 }
                 angleRatio = 1 - angleRatio;
-                diffuseColor += max(dot(lightDirection, normal),0) * lights[i].lightIntensity * angleRatio * lights[i].lightColor.rgb * objectColor.rgb;
-                vec3 reflection = reflect(lightDirection, normal);
-                specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
+                float nDotL = max(dot(lightDirection, normal),0);
+                diffuseColor += nDotL * lights[i].lightIntensity * angleRatio * lights[i].lightColor.rgb * objectColor.rgb;
+                if(nDotL > 0.0){
+                    vec3 reflection = reflect(lightDirection, normal);
+                    specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
+                }
             }
         }
         //Ambient
