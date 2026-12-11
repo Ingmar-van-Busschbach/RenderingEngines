@@ -363,6 +363,8 @@ int main() {
     bool faceTarget = false;
 
     int sceneIndex = 0;
+    bool invertColor = false;
+    bool bloomEnabled = true;
     //FrameLoop
     while (!glfwWindowShouldClose(window)) {
         glBindFramebuffer(GL_FRAMEBUFFER, postProcessEffect.fbo);
@@ -395,6 +397,16 @@ int main() {
             modelRenderer.GenerateShaderDatas(scenes.at(sceneIndex)->lights.size());
         }
         ImGui::End();
+        ImGui::Begin("Post Processing");
+        if (ImGui::Button("Color Inversion"))
+        {
+            invertColor = !invertColor;
+        }
+        if (ImGui::Button("Bloom"))
+        {
+            bloomEnabled = !bloomEnabled;
+        }
+        ImGui::End();
         processCameraInput(window, camera, deltaTime);
         processInput(window);
         //quadModel.rotate(glm::vec3(0.0f, 0.0f, 1.0f), glm::radians(rotationStrength) * static_cast<float>(deltaTime));
@@ -411,13 +423,19 @@ int main() {
         skyboxRenderer.ApplyMatrices(camera.modelMatrix, projection);
         skyboxRenderer.Render(skyBox, scenes.at(sceneIndex)->skybox);
 
-        //renderPass.Render(invertColorShaderProgram);
-        bool horizontal = true;
-        int amount = 12;
-        for (unsigned int i = 0; i < amount; i++)
+        if (invertColor)
         {
-            renderPass.Render(blurShaderProgram, horizontal);
-            horizontal = !horizontal;
+            renderPass.Render(invertColorShaderProgram);
+        }
+        if (bloomEnabled)
+        {
+            bool horizontal = true;
+            int amount = 12;
+            for (unsigned int i = 0; i < amount; i++)
+            {
+                renderPass.Render(blurShaderProgram, horizontal);
+                horizontal = !horizontal;
+            }
         }
         renderPass.Render(postProcessingShaderProgram, true, true);
 
