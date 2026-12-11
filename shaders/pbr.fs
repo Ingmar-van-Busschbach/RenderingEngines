@@ -161,18 +161,17 @@ vec4 CalcTotalPBRLighting()
     if(material.materialType == 3)
     {
         emissiveColor = texture(material.emissiveTexture, varyings.uv).rgb;
-        BrightColor = vec4(emissiveColor, 1.0);
     }
     for(int i = 0; i < lightCount; i++){
         if(lights[i].lightType == 2){
             vec3 lightDirection = normalize(lights[i].lightPosition - varyings.positionWS);
-                  float angle = (dot(lightDirection, lights[i].lightDirection) -1) * -90; // convert -1...1 to 180...0 to calculate the angle between the two directions
+                  float angle = (dot(lightDirection, normalize(lights[i].lightDirection)) -1) * -90; // convert -1...1 to 180...0 to calculate the angle between the two directions
                   if(angle < lights[i].spotLightAngle)
                   {
                       float angleRatio = 0;
                       if(lights[i].spotLightAngle - lights[i].spotLightFalloff > 0)
                       {
-                          angleRatio = max(angle - lights[i].spotLightFalloff / lights[i].spotLightAngle - lights[i].spotLightFalloff,0);
+                          angleRatio = pow(min(max((angle - lights[i].spotLightFalloff) / (lights[i].spotLightAngle - lights[i].spotLightFalloff),0),1), 0.5);
                       }
                       angleRatio = 1 - angleRatio;
                       vec3 color = CalcPBRLighting(lights[i], normal, objectColor.rgb, metallic, roughness);
@@ -203,4 +202,16 @@ vec4 CalcTotalPBRLighting()
 void main()
 {
     FragColor = CalcTotalPBRLighting();
+    float brightness = dot(FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+    if(brightness > 1.0){
+        BrightColor = vec4(FragColor.rgb, 1.0);
+    }
+    else{
+        BrightColor = vec4(0.0, 0.0, 0.0, 1.0);
+    }
+    if(material.materialType == 3)
+    {
+        vec3 emissiveColor = texture(material.emissiveTexture, varyings.uv).rgb;
+        BrightColor += vec4(emissiveColor, 1.0);
+    }
 }

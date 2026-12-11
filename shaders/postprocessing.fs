@@ -10,7 +10,11 @@ void main()
     vec3 diffuse = texture(frameBufferTexture, uv).rgb;
     vec3 bright = texture(brightTexture, uv).rgb;
 
+    //Default render
     vec3 color = diffuse + bright;
+
+    //Bloom only render
+    //vec3 color = bright;
 
     float exposure = 0.8;
     float gamma = 1.0;

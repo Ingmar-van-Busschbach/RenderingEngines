@@ -400,7 +400,7 @@ int main() {
         //quadModel.rotate(glm::vec3(0.0f, 0.0f, 1.0f), glm::radians(rotationStrength) * static_cast<float>(deltaTime));
         suzanne.rotate(glm::vec3(0.0f, 1.0f, 0.0f), glm::radians(rotationStrength) * static_cast<float>(deltaTime));
         lights.at(0)->SetDirection(glm::vec3(glm::sin(currentTime), 2.0f, glm::cos(currentTime)));
-        lights.at(2)->SetDirection(glm::vec3(-glm::cos(currentTime), 0.0f, glm::sin(currentTime)));
+        //lights.at(2)->SetDirection(glm::vec3(-glm::cos(currentTime), 0.0f, glm::sin(currentTime)));
         modelRenderer.ApplyTimeShaderData(static_cast<float>(currentTime), deltaTime);
         modelRenderer.ApplyCamaraShaderData(camera.cameraPos);
         modelRenderer.ApplyLightShaderData(scenes.at(sceneIndex)->lights);

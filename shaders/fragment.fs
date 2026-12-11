@@ -115,18 +115,19 @@ void main()
         else if(lights[i].lightType == 2)
         {
             vec3 lightDirection = normalize(lights[i].lightPosition - varyings.positionWS);
-            float angle = (dot(lightDirection, lights[i].lightDirection) -1) * -90; // convert -1...1 to 180...0 to calculate the angle between the two directions
+            float angle = (dot(lightDirection, normalize(lights[i].lightDirection)) -1) * -90; // convert -1...1 to 180...0 to calculate the angle between the two directions
             if(angle < lights[i].spotLightAngle)
             {
                 float angleRatio = 0;
                 if(lights[i].spotLightAngle - lights[i].spotLightFalloff > 0)
                 {
-                    angleRatio = max(angle - lights[i].spotLightFalloff / lights[i].spotLightAngle - lights[i].spotLightFalloff,0);
+                    angleRatio = pow(min(max((angle - lights[i].spotLightFalloff) / (lights[i].spotLightAngle - lights[i].spotLightFalloff),0),1), 0.5);
                 }
                 angleRatio = 1 - angleRatio;
                 float nDotL = max(dot(lightDirection, normal),0);
                 diffuseColor += nDotL * lights[i].lightIntensity * angleRatio * lights[i].lightColor.rgb * objectColor.rgb;
-                if(nDotL > 0.0){
+                if(nDotL > 0.0)
+                {
                     vec3 reflection = reflect(lightDirection, normal);
                     specularColor += pow(max(dot(reflection, cameraDirection),0), specularPower) * lights[i].lightColor.rgb * objectColor.rgb * lights[i].lightIntensity;
                 }
@@ -150,5 +151,12 @@ void main()
 
     }
    FragColor = vec4(finalColor, 1);
-   BrightColor = vec4(0);
+   float brightness = dot(FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+   if(brightness > 1.0){
+       BrightColor = vec4(FragColor.rgb, 1.0);
+   }
+   else{
+       BrightColor = vec4(0.0, 0.0, 0.0, 1.0);
+   }
+
 }
